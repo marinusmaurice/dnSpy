@@ -24,11 +24,6 @@ dnSpy is a debugger and .NET assembly editor. Use it to decompile, debug and edi
 2. Unzip it anywhere and run `dnSpy.exe`.
 3. In the toolbar's language box, pick **C# (ILSpy 11)**. That's the new decompiler, and new installs use it by default.
 
-You can also install it with Scoop:
-
-```
-scoop install https://github.com/marinusmaurice/dnSpy/releases/latest/download/dnspy.json
-```
 
 dnSpy checks for new versions once a day and can update itself (**Help → Check for Updates**).
 
