@@ -52,7 +52,21 @@ namespace dnSpy.Search {
 					SearchAssemblyInternal((AssemblyDocumentNode)fileNode);
 				else if (fileNode is ModuleDocumentNode)
 					SearchModule(fileNode.Document);
+				else
+					SearchContainer(fileNode);
 			}
+		}
+
+		// A single-file bundle, NuGet package, Android package or folder: search the files in it
+		void SearchContainer(DsDocumentNode node) {
+			if (node.TreeNode.LazyLoading) {
+				options.Dispatcher.Invoke(DispatcherPriority.Normal, new Action(() => {
+					node.TreeNode.EnsureChildrenLoaded();
+				}));
+			}
+			var children = node.TreeNode.DataChildren.OfType<DsDocumentNode>().ToArray();
+			if (children.Length != 0)
+				SearchAssemblies(children);
 		}
 
 		public void SearchTypes(IEnumerable<SearchTypeInfo> types) {
