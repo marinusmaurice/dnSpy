@@ -3,7 +3,7 @@
 -->
 # Changelog
 
-What changed in each release of this fork, newest first. The release workflow puts the section of the version being released on its GitHub release page (with a link to the full list of commits), and dnSpy's update dialog shows it, so every release needs a section here.
+What changed in each release of this fork, newest first. The release workflow puts the section of the version being released on its GitHub release page (with the sections of any versions before it that weren't released on their own, and a link to the full list of commits), and dnSpy's update dialog shows it, so every release needs a section here.
 
 Each section starts with a short summary, then **New Features** (new things you can do), **Enhancements** (existing things that work better) and **Bug Fixes**, with a link to the commit for each item. Technical details are in [All changes in detail](docs/CHANGES.md#all-changes-in-detail) and in [docs/MODERNIZATION_PLAN.md](docs/MODERNIZATION_PLAN.md).
 

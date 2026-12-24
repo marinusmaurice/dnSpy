@@ -28,6 +28,21 @@ jobs:
         with:
           submodules: true
 
+      # The release's notes, from CHANGELOG.md: its section and those of earlier versions that were never released.
+      # Other builds write the notes of the newest version, so a mistake is found before the version is tagged.
+      - name: Write the release notes
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          if ($env:GITHUB_REF_TYPE -ne 'tag') {
+            $tag = 'v' + (Select-String -Path CHANGELOG.md -Pattern '^## (.+)$' | Select-Object -First 1).Matches[0].Groups[1].Value.Trim()
+          }
+          New-Item -ItemType Directory -Path C:\builtfiles -Force > $null
+          .\Build\New-ReleaseNotes.ps1 -Tag $tag -Repository $env:GITHUB_REPOSITORY -OutFile C:\builtfiles\release-notes.md
+          Get-Content C:\builtfiles\release-notes.md
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
@@ -109,46 +124,6 @@ jobs:
           name: dnSpy-net-win64
           path: C:\builtfiles\dnSpy-net-win64.zip
           if-no-files-found: error
-
-      # The release's notes: its section in CHANGELOG.md (## 7.x.y.z), then what's in each zip
-      - name: Write the release notes
-        if: startsWith(github.ref, 'refs/tags/')
-        shell: pwsh
-        run: |
-          $version = '${{ github.ref_name }}'.TrimStart('v')
-          # The version's section, and the version before it (the next section) for the Full Changelog link
-          $section = @()
-          $inSection = $false
-          $previous = $null
-          foreach ($line in Get-Content CHANGELOG.md -Encoding utf8) {
-            if ($line -match '^## ') {
-              if ($inSection) { $previous = $line.Substring(3).Trim(); break }
-              $inSection = $line.Substring(3).Trim() -eq $version
-              continue
-            }
-            if ($inSection) { $section += $line }
-          }
-          $notes = ($section -join "`n").Trim()
-          if (-not $notes) {
-            # Pre-releases (v7.0.0-beta.1) don't need a section
-            if (-not $version.Contains('-')) { Write-Error "CHANGELOG.md has no '## $version' section"; exit 1 }
-            $notes = 'Pre-release.'
-          }
-          if ($previous) {
-            $notes += "`n`n**Full Changelog**: https://github.com/${{ github.repository }}/compare/v$previous...${{ github.ref_name }}"
-          }
-          $downloads = @(
-            ''
-            '### Downloads'
-            ''
-            '- `dnSpy-netframework.zip`: needs .NET Framework 4.8 (dnSpy.exe = 64-bit, dnSpy-x86.exe = 32-bit)'
-            '- `dnSpy-net-win64.zip` / `dnSpy-net-win32.zip`: self-contained .NET 10, no runtime install needed'
-            ''
-            'dnSpy 7.3 and later can update themselves (Help > Check for Updates). If your antivirus software complains, it''s a false positive.'
-          ) -join "`n"
-          New-Item -ItemType Directory -Path C:\builtfiles -Force > $null
-          Set-Content -Path C:\builtfiles\release-notes.md -Value ($notes + "`n" + $downloads) -Encoding utf8
-          Get-Content C:\builtfiles\release-notes.md
 
       # Scoop and winget manifests with the zips' hashes (Build/packaging/New-PackageManifests.ps1). Not for pre-releases;
       # the release step below skips files that don't exist.
