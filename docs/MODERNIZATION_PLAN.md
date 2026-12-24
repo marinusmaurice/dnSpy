@@ -254,6 +254,7 @@ Each item is its own commit; build and smoke-test after each.
 | 2026-12-22 | 7.40.1.0 Search inside single-file apps and packages (on `7.22.0.0/next`) | Owner reported that Search found no `_queueName` in a single-file app while the decompiled code had it. Search skipped every top-level node that isn't an assembly or module, so container documents (bundles, NuGet and Android packages, folders) were never searched. | Click-tested with the owner's single-file app (see CHANGES.md). Not tried: NuGet and Android packages and folders (same code path). |
 | 2026-12-24 | 7.40.2.0 Single-file apps: decompile error while debugging, Break at Entry Point, Analyzer (on `7.22.0.0/next`) | Owner asked for a 15-minute test round. Single-file apps first: the owner's last reports were about them. | Click-tested on .NET 10, see CHANGES.md. |
 | 2026-12-24 | 7.40.3.0 Debugging single-file apps: self-contained apps, breakpoints set before the start, Locals (on `7.22.0.0/next`) | Owner: "Yes, fix both", the two debugger bugs found in the 7.40.2.0 test round. | See CHANGES.md. The debugger files are downloaded from Microsoft's symbol server if they aren't on the PC. |
+| 2026-12-24 | 7.40.4.0 F5 with an assembly in a single-file app selected (on `7.22.0.0/next`) | Owner: "do those 2": the empty Debug Program dialog, and testing without internet. | See CHANGES.md. |
 
 ## Questions for the owner
 

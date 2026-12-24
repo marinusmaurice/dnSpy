@@ -7,6 +7,14 @@ What changed in each release of this fork, newest first. The release workflow pu
 
 Each section starts with a short summary, then **New Features** (new things you can do), **Enhancements** (existing things that work better) and **Bug Fixes**, with a link to the commit for each item. Technical details are in [All changes in detail](docs/CHANGES.md#all-changes-in-detail) and in [docs/MODERNIZATION_PLAN.md](docs/MODERNIZATION_PLAN.md).
 
+## 7.40.4.0
+
+Also has everything in 7.40.3.0 and earlier.
+
+### Bug Fixes
+
+- **Start (F5) with an assembly in a single-file app selected** opened an empty Debug Program dialog. It now starts the app's exe.
+
 ## 7.40.3.0
 
 Debugging single-file apps. Also has everything in 7.40.2.0 and earlier.

@@ -1,5 +1,6 @@
 /*
     Copyright (C) 2014-2019 de4dot@gmail.com
+    Copyright (C) 2026- marinusmaurice@outlook.com
 
     This file is part of dnSpy
 
@@ -63,7 +64,23 @@ namespace dnSpy.Debugger.DbgUI {
 			var filename = documentTabService.DocumentTreeView.TreeView.SelectedItem.GetDocumentNode()?.Document.Filename ?? string.Empty;
 			if (File.Exists(filename))
 				return filename;
-			return string.Empty;
+			return TryGetSingleFileAppFilename(filename) ?? string.Empty;
+		}
+
+		// The filename of an assembly in a single-file app is <exe>\<path in the exe>
+		static string? TryGetSingleFileAppFilename(string filename) {
+			try {
+				for (var path = filename; !string.IsNullOrEmpty(path); path = Path.GetDirectoryName(path)) {
+					// It can also be some other container, eg. a NuGet package
+					if (File.Exists(path))
+						return PortableExecutableFileHelpers.IsExecutable(path) ? path : null;
+				}
+			}
+			catch (ArgumentException) {
+			}
+			catch (PathTooLongException) {
+			}
+			return null;
 		}
 
 		public string? GetCurrentExecutableFilename() {
