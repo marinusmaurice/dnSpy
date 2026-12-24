@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Copyright (C) 2026- marinusmaurice@outlook.com
+  -->
 
   <Import Project="..\..\..\DnSpyCommon.props" />
 
@@ -13,6 +16,8 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.Features" Version="$(RoslynVersion)" />
+    <!-- Newer than Roslyn's dependency, which has known vulnerabilities. All projects that get System.Text.Json reference this project. -->
+    <PackageReference Include="System.Text.Json" Version="$(SystemTextJsonVersion)" Condition=" '$(IsDotNetFramework)' == 'true' " />
   </ItemGroup>
 
 </Project>

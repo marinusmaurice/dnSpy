@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+  <!--
+    Copyright (C) 2026- marinusmaurice@outlook.com
+  -->
 
   <Import Project="..\..\..\DnSpyCommon.props" />
 
@@ -85,7 +88,7 @@
   <!-- Microsoft.Diagnostics.Runtime's dependencies: same versions as the rest of the build (Roslyn). All projects copy them to
        the same bin dir, and in a parallel build the older ones were sometimes copied last. -->
   <ItemGroup>
-    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.1" />
+    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="$(BclAsyncInterfacesVersion)" />
     <PackageReference Include="System.Collections.Immutable" Version="10.0.1" Condition=" '$(TargetFramework)' == 'net48' " />
   </ItemGroup>
 

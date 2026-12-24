@@ -7,6 +7,14 @@ What changed in each release of this fork, newest first. The release workflow pu
 
 Each section starts with a short summary, then **New Features** (new things you can do), **Enhancements** (existing things that work better) and **Bug Fixes**, with a link to the commit for each item. Technical details are in [All changes in detail](docs/CHANGES.md#all-changes-in-detail) and in [docs/MODERNIZATION_PLAN.md](docs/MODERNIZATION_PLAN.md).
 
+## 7.40.5.0
+
+A security update of a library in the .NET Framework build. Also has everything in 7.40.4.0 and earlier.
+
+### Bug Fixes
+
+- **System.Text.Json** in the .NET Framework build had two known vulnerabilities ([CVE-2026-128145](https://github.com/advisories/GHSA-jhxf-6qff-p2jg), [CVE-2026-136570](https://github.com/advisories/GHSA-mr7c-36pq-2g89)): a server sending crafted JSON can make a program use too much CPU or memory. dnSpy reads JSON when it checks for updates and searches NuGet feeds. It's updated to the fixed version (10.0.16). The .NET builds of 7.40.4.0 already have the fixed version.
+
 ## 7.40.4.0
 
 Also has everything in 7.40.3.0 and earlier.

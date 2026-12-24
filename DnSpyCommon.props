@@ -35,7 +35,7 @@
     <!-- Assembly version that extensions bind to: stays 7.0.0.0 for all 7.x releases. Update app.config whenever this value changes -->
     <DnSpyAssemblyVersion>7.0.0.0</DnSpyAssemblyVersion>
     <!-- The release: 7.x.y.z (x = features, y = bug fixes, z = rebuild without code changes, see docs/TODO.md). File version of the assemblies -->
-    <DnSpyFileVersion>7.40.4.0</DnSpyFileVersion>
+    <DnSpyFileVersion>7.40.5.0</DnSpyFileVersion>
     <!-- This is shown in the title bar -->
     <DnSpyAssemblyInformationalVersion>v$(DnSpyFileVersion)</DnSpyAssemblyInformationalVersion>
     <!-- The SDK appends +<commit hash> to the informational version, which made the title bar unreadable -->
@@ -63,6 +63,12 @@
     <OokiiDialogsWpfVersion>5.0.1</OokiiDialogsWpfVersion>
     <RoslynVersion>5.9.0</RoslynVersion>
     <SCCompositionVersion>10.0.13</SCCompositionVersion>
+    <!-- Only .NET Framework: .NET has its own System.Text.Json. Roslyn's Features packages depend on 10.0.1
+         (GHSA-jhxf-6qff-p2jg, GHSA-mr7c-36pq-2g89) -->
+    <SystemTextJsonVersion>10.0.16</SystemTextJsonVersion>
+    <!-- Must be the version the other projects get (.NET: from Roslyn, .NET Framework: from System.Text.Json) -->
+    <BclAsyncInterfacesVersion>10.0.1</BclAsyncInterfacesVersion>
+    <BclAsyncInterfacesVersion Condition=" '$(IsDotNetFramework)' == 'true' ">$(SystemTextJsonVersion)</BclAsyncInterfacesVersion>
   </PropertyGroup>
 
   <Import Project="$(MSBuildThisFileDirectory)Build\ConvertToNetstandardReferences\ConvertToNetstandardReferences.tasks" Condition=" '$(IsDotNet)' == 'true' " />
