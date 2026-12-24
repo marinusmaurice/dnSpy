@@ -5,6 +5,44 @@
 
 What's new in each 7.x feature release, all changes in detail, what was tested, and dnSpy's features. For a short overview see the [README](../README.md); for the release notes see [CHANGELOG.md](../CHANGELOG.md).
 
+## What's new in 7.22 to 7.40
+
+**Debugging**
+- HTTP Traffic window, **Debug → Windows → HTTP Traffic** (7.29, 7.30): the HTTP and HTTPS requests the debugged program sends and receives, with headers, bodies and the code that sent them; break on a request; save as HAR
+- Heap window, **Debug → Windows → Heap** (7.27): objects by type and what grew since the last break; Find All Instances (7.27); Why Alive? shows what keeps an object in memory (7.28)
+- Heap snapshots (7.33): each object's retained size, and what's new between two breaks; save a snapshot and compare a later debugging session with it (7.37)
+- Async Tasks window, **Debug → Windows → Async Tasks** (7.24): every task and the `await` it's waiting at; async call stacks (7.25); .NET Framework tasks (7.27)
+- Exception helper (7.23): the exception's message, inner exceptions and call stack when the debugger stops
+- Breakpoints that are only checked after another one was hit, and one-time breakpoints (7.22)
+- Just-in-time debugger for `Debugger.Launch()` (7.25)
+- Single-file apps (7.40.2 to 7.40.4): self-contained ones start in the debugger, and breakpoints in the assemblies inside the exe are hit. If the app's .NET version isn't on the PC, dnSpy downloads the two debugger files it needs from Microsoft's symbol server
+- Bookmark notes (7.28)
+
+**Finding and reading code**
+- Search the decompiled code, plain text or `/regex/` (7.23); search inside single-file apps and packages (7.40.1)
+- Graph window (7.36): a method's call graph, a type's hierarchy and an assembly's dependencies as pictures
+- Go to Original Source (7.26): the source file a member was compiled from, through Source Link and the symbol servers
+- C# version in the toolbar, and a whole namespace decompiled in one view (7.25)
+- ReadyToRun (7.39): the native x64/x86 code of precompiled assemblies
+- Analyzer results grouped by assembly (7.23) and exported to CSV or text (7.25)
+- Font ligatures on or off (7.37)
+
+**Editing**
+- IL editor (7.34): a stack check as you edit, a warning before saving broken IL, and branch arrows
+- Undo History, **Edit → Undo History** (7.35): lists every edit; double-click one to undo or redo to it
+- Generate PDB (7.22, menu in 7.23): debug a third-party DLL in Visual Studio with its decompiled code; also `dnSpy.Console --pdb`
+
+**Obfuscated assemblies**
+- Rename types and members with **F2**, and rename maps that apply your names to the next version of the assembly (7.31)
+- Decrypt Strings (7.32): replaces calls to an obfuscator's string decryptor by the strings, without running the obfuscated code
+
+**Scripts and extensions**
+- C# Interactive: scripts on the open assemblies (7.39, see [SCRIPTING.md](SCRIPTING.md)) and code completion (7.40)
+- `dotnet new dnspy-extension` (7.38): a project template for your own extension, see [EXTENSIONS.md](EXTENSIONS.md)
+
+**Installing and updating**
+- Scoop and winget manifests with every release (7.26); updates work in folders that need administrator rights (7.37); beta versions are optional (7.22)
+
 ## What's new in 7.5 to 7.21
 
 **Debugging**
@@ -29,6 +67,10 @@ What's new in each 7.x feature release, all changes in detail, what was tested, 
 **Analysis and dnSpy.Console**
 - Detect Protection (7.15, 7.16): whether an assembly looks obfuscated or packed, in the assembly explorer's context menu and `dnSpy.Console --protection`
 - `dnSpy.Console --list` (7.14): types and members as text or JSON; response files and batch files (7.18)
+
+## What's new in 7.4
+
+- C# (ILSpy 11) uses ILSpy 11.2's engine (was 11.1), which decompiles more code correctly
 
 ## What's new in 7.3
 
