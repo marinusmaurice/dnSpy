@@ -82,4 +82,11 @@
     <PackageReference Include="Microsoft.VisualStudio.Text.UI.Wpf" Version="$(MSVSTextVersion)" />
   </ItemGroup>
 
+  <!-- Microsoft.Diagnostics.Runtime's dependencies: same versions as the rest of the build (Roslyn). All projects copy them to
+       the same bin dir, and in a parallel build the older ones were sometimes copied last. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.1" />
+    <PackageReference Include="System.Collections.Immutable" Version="10.0.1" Condition=" '$(TargetFramework)' == 'net48' " />
+  </ItemGroup>
+
 </Project>
