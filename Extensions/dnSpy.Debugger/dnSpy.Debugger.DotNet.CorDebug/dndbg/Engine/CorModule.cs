@@ -1,5 +1,6 @@
 /*
     Copyright (C) 2014-2019 de4dot@gmail.com
+    Copyright (C) 2026- marinusmaurice@outlook.com
 
     This file is part of dnSpy
 
@@ -58,7 +59,7 @@ namespace dndbg.Engine {
 		/// </summary>
 		public string Name { get; }
 
-		string DnlibName {
+		internal string DnlibName {
 			get {
 				if (dnlibName is null)
 					Interlocked.CompareExchange(ref dnlibName, CalculateDnlibName(this), null);

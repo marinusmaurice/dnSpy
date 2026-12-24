@@ -1,5 +1,6 @@
 /*
     Copyright (C) 2014-2019 de4dot@gmail.com
+    Copyright (C) 2026- marinusmaurice@outlook.com
 
     This file is part of dnSpy
 
@@ -73,6 +74,13 @@ namespace dndbg.Engine {
 			this.cmdLine = cmdLine ?? string.Empty;
 			HasInitialized = true;
 		}
+
+		/// <summary>
+		/// Gets the filename dnSpy uses for an assembly in a single-file app, or null if it's not an assembly in this process' exe
+		/// </summary>
+		internal string? TryGetBundledModuleFilename(string moduleName) =>
+			(bundledModules ??= BundledModules.Create(Filename)).TryGetFilename(moduleName);
+		BundledModules? bundledModules;
 
 		internal void SetHasExited() => HasExited = true;
 

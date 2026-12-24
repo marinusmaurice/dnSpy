@@ -1,5 +1,6 @@
 /*
     Copyright (C) 2014-2019 de4dot@gmail.com
+    Copyright (C) 2026- marinusmaurice@outlook.com
 
     This file is part of dnSpy
 
@@ -52,6 +53,7 @@ namespace dnSpy.Debugger.DotNet.Metadata.Impl {
 				}
 				else
 					assemblies = appDomain.GetAssemblies();
+				bool isCorLibInMemory = appDomain.CorLib?.IsInMemory == true;
 				foreach (var assembly in assemblies) {
 					foreach (var module in assembly.GetModules()) {
 						if (module.IsSynthetic)
@@ -59,8 +61,9 @@ namespace dnSpy.Debugger.DotNet.Metadata.Impl {
 						if (!checkedModules.Add(module))
 							continue;
 
-						// There are no well known types in dynamic/in-memory assemblies
-						if (module.IsDynamic || module.IsInMemory)
+						// There are no well known types in dynamic/in-memory assemblies, unless it's a self-contained
+						// single-file app: all of its assemblies are in memory
+						if (module.IsDynamic || (module.IsInMemory && !isCorLibInMemory))
 							continue;
 
 						foreach (var type in module.GetTypes()) {

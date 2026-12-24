@@ -1,5 +1,6 @@
 /*
     Copyright (C) 2014-2019 de4dot@gmail.com
+    Copyright (C) 2026- marinusmaurice@outlook.com
 
     This file is part of dnSpy
 
@@ -82,9 +83,21 @@ namespace dnSpy.Debugger.DotNet.Metadata {
 			if (dnDoc is IModuleIdHolder idHolder)
 				return new DocumentInfo(doc, idHolder.ModuleId, dnDoc.IsActive);
 			var mod = doc.ModuleDef;
-			if (mod is not null && File.Exists(mod.Location))
+			if (mod is not null && (File.Exists(mod.Location) || IsFileInFile(mod.Location)))
 				return new DocumentInfo(doc, ModuleId.CreateFromFile(mod), isActive: dnDoc?.IsActive ?? true);
 			return null;
+		}
+
+		// An assembly in a single-file app: <exe>\<path in the exe>
+		static bool IsFileInFile(string location) {
+			try {
+				return !string.IsNullOrEmpty(location) && File.Exists(Path.GetDirectoryName(location));
+			}
+			catch (ArgumentException) {
+			}
+			catch (PathTooLongException) {
+			}
+			return false;
 		}
 
 		public override IDsDocument? Find(IDsDocumentNameKey key) => documentService.Find(key);

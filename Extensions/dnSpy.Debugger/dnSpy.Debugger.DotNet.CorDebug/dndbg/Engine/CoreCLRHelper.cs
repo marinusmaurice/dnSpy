@@ -1,5 +1,6 @@
 /*
     Copyright (C) 2014-2019 de4dot@gmail.com
+    Copyright (C) 2026- marinusmaurice@outlook.com
 
     This file is part of dnSpy
 
@@ -44,6 +45,7 @@ namespace dndbg.Engine {
 		delegate int EnumerateCLRs(uint debuggeePID, out IntPtr ppHandleArrayOut, out IntPtr ppStringArrayOut, out uint pdwArrayLengthOut);
 		delegate int CreateVersionStringFromModule(uint pidDebuggee, [MarshalAs(UnmanagedType.LPWStr)] string szModuleName, [MarshalAs(UnmanagedType.LPWStr)] StringBuilder pBuffer, uint cchBuffer, out uint pdwLength);
 		delegate int CreateDebuggingInterfaceFromVersionEx(CorDebugInterfaceVersion iDebuggerVersion, [MarshalAs(UnmanagedType.LPWStr)] string? szDebuggeeVersion, [MarshalAs(UnmanagedType.IUnknown)] out object ppCordb);
+		delegate int CreateDebuggingInterfaceFromVersion3(CorDebugInterfaceVersion iDebuggerVersion, [MarshalAs(UnmanagedType.LPWStr)] string? szDebuggeeVersion, [MarshalAs(UnmanagedType.LPWStr)] string? szApplicationGroupId, [MarshalAs(UnmanagedType.Interface)] ICLRDebuggingLibraryProvider3 pLibraryProvider, [MarshalAs(UnmanagedType.IUnknown)] out object ppCordb);
 
 		/// <summary>
 		/// Searches for CoreCLR runtimes in a process
@@ -125,6 +127,8 @@ namespace dndbg.Engine {
 			dbgShimState.EnumerateCLRs = GetDelegate<EnumerateCLRs>(handle, "EnumerateCLRs");
 			dbgShimState.CreateVersionStringFromModule = GetDelegate<CreateVersionStringFromModule>(handle, "CreateVersionStringFromModule");
 			dbgShimState.CreateDebuggingInterfaceFromVersionEx = GetDelegate<CreateDebuggingInterfaceFromVersionEx>(handle, "CreateDebuggingInterfaceFromVersionEx");
+			// Optional, old versions don't have it
+			dbgShimState.CreateDebuggingInterfaceFromVersion3 = GetDelegate<CreateDebuggingInterfaceFromVersion3>(handle, "CreateDebuggingInterfaceFromVersion3");
 			if (dbgShimState.GetStartupNotificationEvent is null ||
 				dbgShimState.CloseCLREnumeration is null ||
 				dbgShimState.EnumerateCLRs is null ||
@@ -146,6 +150,7 @@ namespace dndbg.Engine {
 			public EnumerateCLRs? EnumerateCLRs;
 			public CreateVersionStringFromModule? CreateVersionStringFromModule;
 			public CreateDebuggingInterfaceFromVersionEx? CreateDebuggingInterfaceFromVersionEx;
+			public CreateDebuggingInterfaceFromVersion3? CreateDebuggingInterfaceFromVersion3;
 		}
 
 		static T? GetDelegate<T>(IntPtr handle, string funcName) where T : class {
@@ -162,6 +167,28 @@ namespace dndbg.Engine {
 			catch {
 			}
 			return null;
+		}
+
+		static ICorDebug? CreateCorDebug(DbgShimState dbgShimState, string? version, out int hr, out List<string>? missingFiles) {
+			missingFiles = null;
+			hr = dbgShimState.CreateDebuggingInterfaceFromVersionEx!(CorDebugInterfaceVersion.CorDebugVersion_4_0, version, out object obj);
+			if (obj is ICorDebug corDebug)
+				return corDebug;
+
+			// mscordbi.dll isn't next to the runtime, eg. it's a self-contained single-file app
+			if (dbgShimState.CreateDebuggingInterfaceFromVersion3 is null)
+				return null;
+			var provider = new CoreCLRLibraryProvider();
+			hr = dbgShimState.CreateDebuggingInterfaceFromVersion3(CorDebugInterfaceVersion.CorDebugVersion_4_0, version, null, provider, out obj);
+			missingFiles = provider.MissingFiles;
+			return obj as ICorDebug;
+		}
+
+		static string GetCreateCorDebugErrorMessage(int hr, List<string>? missingFiles) {
+			var msg = $"Could not create a ICorDebug: hr=0x{hr:X8}";
+			if (missingFiles is not null && missingFiles.Count != 0)
+				msg += $". Could not find or download {string.Join(", ", missingFiles)} for the app's .NET version. Install that .NET runtime version or check the internet connection.";
+			return msg;
 		}
 
 		public static ICorDebug? CreateCorDebug(int pid, CoreCLRTypeAttachInfo info, out string coreclrFilename, out string? otherVersion) {
@@ -183,8 +210,10 @@ namespace dndbg.Engine {
 			if (dbgShimState is null)
 				return null;
 
-			int hr = dbgShimState.CreateDebuggingInterfaceFromVersionEx!(CorDebugInterfaceVersion.CorDebugVersion_4_0, otherVersion, out object obj);
-			return obj as ICorDebug;
+			var corDebug = CreateCorDebug(dbgShimState, otherVersion, out int hr, out var missingFiles);
+			if (corDebug is null)
+				throw new Exception(GetCreateCorDebugErrorMessage(hr, missingFiles));
+			return corDebug;
 		}
 
 		public unsafe static DnDebugger CreateDnDebugger(DebugProcessOptions options, CoreCLRTypeDebugInfo info, IntPtr outputHandle, IntPtr errorHandle, Func<bool> keepWaiting, Func<ICorDebug, string, uint, string?, DnDebugger> createDnDebugger) {
@@ -266,10 +295,9 @@ namespace dndbg.Engine {
 				var pha = (IntPtr*)pHandleArray;
 				const int index = 0;
 				var version = GetVersionStringFromModule(dbgShimState, pi.dwProcessId, psa[index], out string coreclrFilename);
-				hr = dbgShimState.CreateDebuggingInterfaceFromVersionEx!(CorDebugInterfaceVersion.CorDebugVersion_4_0, version, out object obj);
-				var corDebug = obj as ICorDebug;
+				var corDebug = CreateCorDebug(dbgShimState, version, out hr, out var missingFiles);
 				if (corDebug is null)
-					throw new Exception($"Could not create a ICorDebug: hr=0x{hr:X8}");
+					throw new Exception(GetCreateCorDebugErrorMessage(hr, missingFiles));
 				var dbg = createDnDebugger(corDebug, coreclrFilename, pi.dwProcessId, version);
 				for (uint i = 0; i < dwArrayLength; i++)
 					NativeMethods.SetEvent(pha[i]);

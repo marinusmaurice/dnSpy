@@ -1,5 +1,6 @@
 /*
     Copyright (C) 2014-2019 de4dot@gmail.com
+    Copyright (C) 2026- marinusmaurice@outlook.com
 
     This file is part of dnSpy
 
@@ -84,7 +85,14 @@ namespace dndbg.Engine {
 			UniqueId = uniqueId;
 			UniqueIdProcess = uniqueIdProcess;
 			UniqueIdAppDomain = uniqueIdAppDomain;
-			DnModuleId = CorModule.GetModuleId((uint)UniqueId);
+			DnModuleId = CreateModuleId();
+		}
+
+		DnModuleId CreateModuleId() {
+			var id = CorModule.GetModuleId((uint)UniqueId);
+			if (IsInMemory && !IsDynamic && Process.TryGetBundledModuleFilename(CorModule.DnlibName) is string filename)
+				return new DnModuleId(id.AssemblyFullName, filename, false, false, false);
+			return id;
 		}
 
 		internal void InitializeCachedValues() =>

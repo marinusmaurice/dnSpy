@@ -1,5 +1,6 @@
 /*
     Copyright (C) 2014-2019 de4dot@gmail.com
+    Copyright (C) 2026- marinusmaurice@outlook.com
 
     This file is part of dnSpy
 
@@ -63,7 +64,7 @@ namespace dnSpy.Debugger.DotNet.CorDebug.Utilities {
 		}
 
 		// NOTE: This same method exists in DotNetPathProvider (dnSpy project). Update both methods if this one gets updated.
-		static IEnumerable<string> GetDotNetBaseDirCandidates() {
+		public static IEnumerable<string> GetDotNetBaseDirCandidates() {
 			// Microsoft tools don't check the PATH env var, only the default locations (eg. ProgramFiles)
 			var envVars = new string[] {
 				"PATH",

@@ -1,5 +1,6 @@
 /*
     Copyright (C) 2014-2019 de4dot@gmail.com
+    Copyright (C) 2026- marinusmaurice@outlook.com
 
     This file is part of dnSpy
 
@@ -50,14 +51,16 @@ namespace dnSpy.Debugger.DotNet.Metadata {
 			if (module is null)
 				throw new ArgumentNullException(nameof(module));
 
-			if (UseMemoryModules || module.IsDynamic || module.IsInMemory || (options & DbgLoadModuleOptions.ForceMemory) != 0)
+			var id = dbgModuleIdProviderService.GetModuleId(module);
+			// A single-file app's assemblies are in memory but have a file's module id. Use the opened exe's assembly if possible.
+			bool isInMemory = module.IsInMemory && id?.IsInMemory != false;
+			if (UseMemoryModules || module.IsDynamic || isInMemory || (options & DbgLoadModuleOptions.ForceMemory) != 0)
 				return dbgInMemoryModuleService.LoadModule(module);
 
 			var mod = dbgInMemoryModuleService.FindModule(module);
 			if (mod is not null)
 				return mod;
 
-			var id = dbgModuleIdProviderService.GetModuleId(module);
 			if (id is not null)
 				return TryGetMetadata(id.Value, options);
 
@@ -101,8 +104,12 @@ namespace dnSpy.Debugger.DotNet.Metadata {
 				return null;
 
 			string moduleFilename = moduleId.ModuleName;
-			if (!File.Exists(moduleFilename))
-				return null;
+			if (!File.Exists(moduleFilename)) {
+				// An assembly in a single-file app that isn't open
+				if (dbgModuleIdProviderService.GetModule(moduleId) is DbgModule module && module.IsInMemory)
+					return dbgInMemoryModuleService.LoadModule(module);
+				return TryLoadFromSingleFileApp(moduleFilename, (options & DbgLoadModuleOptions.AutoLoaded) != 0);
+			}
 			var asmFilename = GetAssemblyFilename(moduleFilename, moduleId.AssemblyFullName, moduleId.ModuleNameOnly);
 
 			bool isAutoLoaded = (options & DbgLoadModuleOptions.AutoLoaded) != 0;
@@ -123,6 +130,30 @@ namespace dnSpy.Debugger.DotNet.Metadata {
 			}
 
 			return documentService.TryGetOrCreate(DsDocumentInfo.CreateDocument(moduleFilename), isAutoLoaded)?.ModuleDef;
+		}
+
+		// moduleFilename is <exe>\<path in the exe>
+		ModuleDef? TryLoadFromSingleFileApp(string moduleFilename, bool isAutoLoaded) {
+			string? exeFilename;
+			try {
+				exeFilename = Path.GetDirectoryName(moduleFilename);
+			}
+			catch (ArgumentException) {
+				return null;
+			}
+			catch (PathTooLongException) {
+				return null;
+			}
+			if (!File.Exists(exeFilename))
+				return null;
+			var document = documentService.TryGetOrCreate(DsDocumentInfo.CreateDocument(exeFilename!), isAutoLoaded);
+			if (document is null)
+				return null;
+			foreach (var child in document.Children) {
+				if (child.Filename.Equals(moduleFilename, StringComparison.OrdinalIgnoreCase))
+					return child.ModuleDef;
+			}
+			return null;
 		}
 
 		static string? GetAssemblyFilename(string moduleFilename, string assemblyFullName, bool moduleNameOnly) {

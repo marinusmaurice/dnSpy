@@ -7,6 +7,16 @@ What changed in each release of this fork, newest first. The release workflow pu
 
 Each section starts with a short summary, then **New Features** (new things you can do), **Enhancements** (existing things that work better) and **Bug Fixes**, with a link to the commit for each item. Technical details are in [All changes in detail](docs/CHANGES.md#all-changes-in-detail) and in [docs/MODERNIZATION_PLAN.md](docs/MODERNIZATION_PLAN.md).
 
+## 7.40.3.0
+
+Debugging single-file apps. Also has everything in 7.40.2.0 and earlier.
+
+### Bug Fixes
+
+- **Self-contained single-file apps** can be debugged now. Starting one failed with "Could not create a ICorDebug: hr=0x80131C3C", because the app doesn't include the debugger files (`mscordbi.dll`, `mscordaccore.dll`) of its .NET version. dnSpy now looks for them in the installed .NET runtimes and the NuGet package cache. If they aren't there, it downloads them from Microsoft's symbol server and keeps them in its data folder. Only files signed by Microsoft are used.
+- **Breakpoints in a single-file app's assemblies** that were set before the app was started, or in the opened exe, were never hit. They work now, and are kept when you close dnSpy. When the app stops, dnSpy shows the code in the opened exe instead of opening a second copy from memory.
+- **Locals** showed "Internal debugger error" in self-contained single-file apps.
+
 ## 7.40.2.0
 
 More fixes for single-file apps: decompiling while debugging, Break at Entry Point, and the Analyzer. Also has everything in 7.40.1.0 and earlier.
