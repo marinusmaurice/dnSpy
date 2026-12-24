@@ -1,4 +1,5 @@
 // Copyright (c) 2011 AlphaSierraPapa for the SharpDevelop Team
+// Copyright (C) 2026- marinusmaurice@outlook.com
 // 
 // Permission is hereby granted, free of charge, to any person obtaining a copy of this
 // software and associated documentation files (the "Software"), to deal in the Software
@@ -25,6 +26,7 @@ using System.Threading;
 using dnlib.DotNet;
 using dnSpy.Analyzer.Properties;
 using dnSpy.Contracts.Decompiler;
+using dnSpy.Contracts.Documents;
 using dnSpy.Contracts.Text;
 
 namespace dnSpy.Analyzer.TreeNodes {
@@ -246,7 +248,7 @@ namespace dnSpy.Analyzer.TreeNodes {
 		bool HasAlreadyBeenFound(MethodDef method) => !foundMethods!.TryAdd(method, 0);
 
 		IEnumerable<(ModuleDef module, ITypeDefOrRef type)> GetAllModules(ModuleDef mod, CancellationToken ct) {
-			foreach (var doc in Context.DocumentService.GetDocuments()) {
+			foreach (var doc in Context.DocumentService.GetDocuments().GetDotNetDocuments()) {
 				if (!(doc.ModuleDef is ModuleDef module))
 					continue;
 				var typeRef = GetScopeTypeRefInModule(module) ?? module.Import(analyzedType);
@@ -264,7 +266,7 @@ namespace dnSpy.Analyzer.TreeNodes {
 			foreach (var m in asm.Modules)
 				yield return (m, analyzedType);
 
-			var modules = Context.DocumentService.GetDocuments().Where(a => SearchNode.CanIncludeModule(mod, a.ModuleDef));
+			var modules = Context.DocumentService.GetDocuments().GetDotNetDocuments().Where(a => SearchNode.CanIncludeModule(mod, a.ModuleDef));
 
 			foreach (var module in modules) {
 				Debug2.Assert(module.ModuleDef is not null);

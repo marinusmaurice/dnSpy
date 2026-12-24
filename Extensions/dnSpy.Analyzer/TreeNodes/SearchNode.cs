@@ -1,4 +1,5 @@
 // Copyright (c) 2011 AlphaSierraPapa for the SharpDevelop Team
+// Copyright (C) 2026- marinusmaurice@outlook.com
 // 
 // Permission is hereby granted, free of charge, to any person obtaining a copy of this
 // software and associated documentation files (the "Software"), to deal in the Software
@@ -113,7 +114,7 @@ namespace dnSpy.Analyzer.TreeNodes {
 				assemblyName = new AssemblyNameInfo(assemblyName).Name;
 				friendAssemblies.Add(assemblyName);
 			}
-			modules = documentService.GetDocuments().Where(a => CanIncludeModule(mod, a.ModuleDef)).ToArray();
+			modules = documentService.GetDocuments().GetDotNetDocuments().Where(a => CanIncludeModule(mod, a.ModuleDef)).ToArray();
 			foreach (var module in modules) {
 				Debug2.Assert(module.ModuleDef is not null);
 				var asm2 = module.AssemblyDef;
@@ -135,7 +136,7 @@ namespace dnSpy.Analyzer.TreeNodes {
 			Debug.Assert(analyzedTypes.Count == 1 && analyzedTypes[0] == analyzedType);
 			if (!TIAHelper.IsTypeDefEquivalent(analyzedType))
 				return;
-			foreach (var document in documentService.GetDocuments().Where(a => a.ModuleDef is not null)) {
+			foreach (var document in documentService.GetDocuments().GetDotNetDocuments()) {
 				foreach (var type in GetTypeEquivalentTypes(document.AssemblyDef, document.ModuleDef, analyzedType)) {
 					if (type != analyzedType)
 						analyzedTypes.Add(type);

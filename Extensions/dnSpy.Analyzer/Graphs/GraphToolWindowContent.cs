@@ -130,7 +130,7 @@ namespace dnSpy.Analyzer.Graphs {
 			var c = control!;
 			c.SetHeader(GetTitle(kind, root), depth, history.Count > 0);
 			c.ShowBuilding();
-			var modules = documentService.GetDocuments().Select(a => a.ModuleDef).OfType<ModuleDef>().ToList();
+			var modules = documentService.GetDocuments().GetDotNetDocuments().Select(a => a.ModuleDef).OfType<ModuleDef>().ToList();
 			var dispatcher = c.Dispatcher;
 			Task.Run(() => new GraphBuilder(modules, cts.Token).Create(kind, root, depth), cts.Token).ContinueWith(t => {
 				if (cts.IsCancellationRequested || cancellation != cts)

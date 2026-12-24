@@ -1,5 +1,6 @@
 /*
     Copyright (C) 2014-2019 de4dot@gmail.com
+    Copyright (C) 2026- marinusmaurice@outlook.com
 
     This file is part of dnSpy
 
@@ -19,6 +20,7 @@
 
 using System;
 using System.Diagnostics;
+using System.Linq;
 using dnlib.DotNet.MD;
 using dnlib.PE;
 
@@ -62,41 +64,60 @@ namespace dndbg.Engine {
 		bool OnLoadModule(DebugEventBreakpointConditionContext ctx) {
 			var lmArgs = (LoadModuleDebugCallbackEventArgs)ctx.EventArgs;
 			var mod = lmArgs.CorModule;
-			if (mod is null || mod.IsDynamic || mod.IsInMemory)
+			if (mod is null || mod.IsDynamic)
 				return false;
-			var filename = mod.Name;
-			uint epToken = GetEntryPointToken(filename);
+			// The assemblies in a single-file app are in-memory modules
+			uint epToken = mod.IsInMemory ? GetEntryPointToken(ctx.Debugger, mod) : GetEntryPointToken(mod.Name);
 			if ((Table)(epToken >> 24) != Table.Method || (epToken & 0x00FFFFFF) == 0)
 				return false;
 
 			debugger.RemoveBreakpoint(breakpoint!);
 			breakpoint = null;
-			Debug.Assert(!mod.IsDynamic && !mod.IsInMemory);
-			// It's not a dyn/in-mem module so id isn't used
-			var moduleId = mod.GetModuleId(uint.MaxValue);
+			Debug.Assert(!mod.IsDynamic);
+			// The id is only used if it's an in-memory module
+			var moduleId = ctx.Debugger.TryGetModuleId(mod) ?? mod.GetModuleId(uint.MaxValue);
 			SetILBreakpoint(moduleId, epToken);
 			return false;
 		}
 
-		static uint GetEntryPointToken(string? filename) {
+		static uint GetEntryPointToken(DnDebugger debugger, CorModule module) {
 			try {
-				using (var peImage = new PEImage(filename)) {
-					var dotNetDir = peImage.ImageNTHeaders.OptionalHeader.DataDirectories[14];
-					if (dotNetDir.VirtualAddress == 0)
-						return 0;
-					if (dotNetDir.Size < 0x48)
-						return 0;
-					var cor20HeaderReader = peImage.CreateReader(dotNetDir.VirtualAddress, 0x48);
-					var cor20Header = new ImageCor20Header(ref cor20HeaderReader, true);
-					if ((cor20Header.Flags & ComImageFlags.NativeEntryPoint) != 0)
-						return 0;
-					uint token = cor20Header.EntryPointToken_or_RVA;
-					if ((Table)(token >> 24) == Table.Method && (token & 0x00FFFFFF) != 0)
-						return token;
-				}
+				if (module.Size == 0 || module.Size > int.MaxValue)
+					return 0;
+				var data = debugger.Processes.FirstOrDefault()?.CorProcess.ReadMemory(module.Address, (int)module.Size);
+				if (data is null)
+					return 0;
+				using (var peImage = new PEImage(data, ImageLayout.File, true))
+					return GetEntryPointToken(peImage);
 			}
 			catch {
 			}
+			return 0;
+		}
+
+		static uint GetEntryPointToken(string? filename) {
+			try {
+				using (var peImage = new PEImage(filename))
+					return GetEntryPointToken(peImage);
+			}
+			catch {
+			}
+			return 0;
+		}
+
+		static uint GetEntryPointToken(PEImage peImage) {
+			var dotNetDir = peImage.ImageNTHeaders.OptionalHeader.DataDirectories[14];
+			if (dotNetDir.VirtualAddress == 0)
+				return 0;
+			if (dotNetDir.Size < 0x48)
+				return 0;
+			var cor20HeaderReader = peImage.CreateReader(dotNetDir.VirtualAddress, 0x48);
+			var cor20Header = new ImageCor20Header(ref cor20HeaderReader, true);
+			if ((cor20Header.Flags & ComImageFlags.NativeEntryPoint) != 0)
+				return 0;
+			uint token = cor20Header.EntryPointToken_or_RVA;
+			if ((Table)(token >> 24) == Table.Method && (token & 0x00FFFFFF) != 0)
+				return token;
 			return 0;
 		}
 	}

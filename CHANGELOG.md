@@ -7,6 +7,16 @@ What changed in each release of this fork, newest first. The release workflow pu
 
 Each section starts with a short summary, then **New Features** (new things you can do), **Enhancements** (existing things that work better) and **Bug Fixes**, with a link to the commit for each item. Technical details are in [All changes in detail](docs/CHANGES.md#all-changes-in-detail) and in [docs/MODERNIZATION_PLAN.md](docs/MODERNIZATION_PLAN.md).
 
+## 7.40.2.0
+
+More fixes for single-file apps: decompiling while debugging, Break at Entry Point, and the Analyzer. Also has everything in 7.40.1.0 and earlier.
+
+### Bug Fixes
+
+- **C# (ILSpy 11)**: while debugging a single-file app, its code could show "An error occurred ... Value cannot be null. (Parameter 'path1')" instead of the code. It happened with modules that are only in memory, when a reference couldn't be found among the open files.
+- **Break at: Entry Point** (Debug Program) was ignored for single-file apps: the program just ran. It stops in `Main` now.
+- **Analyzer** (Used By, Instantiated By, ...), **Show Call Graph**, **Show Type Hierarchy**, **Show Dependency Graph** and **Derived Types** didn't look at the other assemblies in a single-file app, NuGet package or Android package, so eg. a method's callers in the app's other DLLs were missing.
+
 ## 7.40.1.0
 
 Search finds what's in single-file apps, NuGet packages, Android packages and folders. Also has everything in 7.40.0.0 and earlier.

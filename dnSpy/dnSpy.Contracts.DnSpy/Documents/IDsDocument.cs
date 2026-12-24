@@ -1,5 +1,6 @@
 /*
     Copyright (C) 2014-2019 de4dot@gmail.com
+    Copyright (C) 2026- marinusmaurice@outlook.com
 
     This file is part of dnSpy
 
@@ -171,6 +172,23 @@ namespace dnSpy.Contracts.Documents {
 						hash.Add(mod);
 						yield return mod;
 					}
+				}
+			}
+		}
+
+		/// <summary>
+		/// Gets the .NET documents: the opened ones and those in opened containers (single-file bundles, NuGet
+		/// packages, etc). The modules of a multi-module assembly aren't returned, only the assembly's document.
+		/// </summary>
+		/// <param name="documents">Documents</param>
+		/// <returns></returns>
+		public static IEnumerable<IDsDocument> GetDotNetDocuments(this IEnumerable<IDsDocument> documents) {
+			foreach (var document in documents) {
+				if (document.ModuleDef is not null)
+					yield return document;
+				else {
+					foreach (var child in document.Children.ToArray().GetDotNetDocuments())
+						yield return child;
 				}
 			}
 		}

@@ -1,4 +1,5 @@
 // Copyright (c) 2011 AlphaSierraPapa for the SharpDevelop Team
+// Copyright (C) 2026- marinusmaurice@outlook.com
 // 
 // Permission is hereby granted, free of charge, to any person obtaining a copy of this
 // software and associated documentation files (the "Software"), to deal in the Software
@@ -228,7 +229,7 @@ namespace dnSpy.Analyzer.TreeNodes {
 		IEnumerable<T> FindReferencesInAssemblyAndFriends(CancellationToken ct) {
 			IEnumerable<ModuleDef> modules;
 			if ((options & ScopedWhereUsedAnalyzerOptions.IncludeAllModules) != 0)
-				modules = documentService.GetDocuments().Select(a => a.ModuleDef).OfType<ModuleDef>();
+				modules = documentService.GetDocuments().GetDotNetDocuments().Select(a => a.ModuleDef).OfType<ModuleDef>();
 			else if (TIAHelper.IsTypeDefEquivalent(analyzedType)) {
 				var analyzedTypes = new List<TypeDef> { analyzedType };
 				SearchNode.AddTypeEquivalentTypes(documentService, analyzedType, analyzedTypes);
@@ -243,7 +244,7 @@ namespace dnSpy.Analyzer.TreeNodes {
 		IEnumerable<T> FindReferencesGlobal(CancellationToken ct) {
 			IEnumerable<ModuleDef> modules;
 			if ((options & ScopedWhereUsedAnalyzerOptions.IncludeAllModules) != 0)
-				modules = documentService.GetDocuments().Select(a => a.ModuleDef).OfType<ModuleDef>();
+				modules = documentService.GetDocuments().GetDotNetDocuments().Select(a => a.ModuleDef).OfType<ModuleDef>();
 			else if (TIAHelper.IsTypeDefEquivalent(analyzedType)) {
 				var analyzedTypes = new List<TypeDef> { analyzedType };
 				SearchNode.AddTypeEquivalentTypes(documentService, analyzedType, analyzedTypes);
@@ -294,7 +295,7 @@ namespace dnSpy.Analyzer.TreeNodes {
 			foreach (var m in mod.Assembly.Modules)
 				yield return m;
 
-			var modules = documentService.GetDocuments().Where(a => SearchNode.CanIncludeModule(mod, a.ModuleDef));
+			var modules = documentService.GetDocuments().GetDotNetDocuments().Where(a => SearchNode.CanIncludeModule(mod, a.ModuleDef));
 
 			foreach (var module in modules) {
 				Debug2.Assert(module.ModuleDef is not null);

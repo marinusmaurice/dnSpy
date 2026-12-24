@@ -1,4 +1,6 @@
 ﻿/*
+    Copyright (C) 2026- marinusmaurice@outlook.com
+
     This file is part of dnSpy
 
     dnSpy is free software: you can redistribute it and/or modify
@@ -43,7 +45,10 @@ namespace dnSpy.Decompiler.ILSpyModern.Core {
 				var mainFile = modules.GetMainModule(module).File;
 				// The runtime pack (eg. Microsoft.WindowsDesktop.App) is searched first. Without it, WindowsBase resolves
 				// to the Microsoft.NETCore.App facade, which doesn't have the WPF types.
-				return new UniversalAssemblyResolver(module.Location, false, mainFile.DetectTargetFrameworkId(), mainFile.DetectRuntimePack());
+				// A module in memory (eg. a debugged single-file app's) has no file. null and not an empty string, which
+				// UniversalAssemblyResolver can't handle.
+				var filename = File.Exists(module.Location) ? module.Location : null;
+				return new UniversalAssemblyResolver(filename, false, mainFile.DetectTargetFrameworkId(), mainFile.DetectRuntimePack());
 			});
 		}
 
